@@ -1,0 +1,14 @@
+Function: floor
+Parameters Used:
+  upper_bound: 5.12
+  lower_bound: -5.12
+  dimension: 5
+  step_size: 0.5
+  max_no_improve: 100
+  num_experiments: 30
+  precision: 2
+
+Average Best Solution: [-5.089333333333335, -5.101666666666669, -5.104666666666669, -5.088000000000002, -5.099]
+Average Best Value: -30.0
+Standard Deviation of Best Values: 0.0
+Average Number of Iterations: 40933.33

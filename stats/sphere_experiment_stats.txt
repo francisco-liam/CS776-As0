@@ -1,0 +1,14 @@
+Function: sphere
+Parameters Used:
+  upper_bound: 5.12
+  lower_bound: -5.12
+  dimension: 3
+  step_size: 0.05
+  max_no_improve: 100
+  num_experiments: 30
+  precision: 2
+
+Average Best Solution: [-0.0006666666666666666, 0.0006666666666666666, 0.0006666666666666665]
+Average Best Value: 0.00010666666666666665
+Standard Deviation of Best Values: 6.289320754704401e-05
+Average Number of Iterations: 642.20

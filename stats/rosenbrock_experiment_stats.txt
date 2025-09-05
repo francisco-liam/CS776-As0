@@ -1,0 +1,14 @@
+Function: rosenbrock
+Parameters Used:
+  upper_bound: 2.048
+  lower_bound: -2.048
+  dimension: 2
+  step_size: 0.005
+  max_no_improve: 100
+  num_experiments: 30
+  precision: 3
+
+Average Best Solution: [0.9873333333333333, 0.9748000000000001]
+Average Best Value: 0.00028795257333333373
+Standard Deviation of Best Values: 0.0005480890086586025
+Average Number of Iterations: 3562.97
