@@ -8,7 +8,7 @@ Parameters Used:
   num_experiments: 30
   precision: 2
 
-Average Best Solution: [-0.0006666666666666666, 0.0006666666666666666, 0.0006666666666666665]
-Average Best Value: 0.00010666666666666665
-Standard Deviation of Best Values: 6.289320754704401e-05
-Average Number of Iterations: 642.20
+Average Best Solution: [-0.002, -0.0013333333333333333, 1.1564823173178714e-19]
+Average Best Value: 9.333333333333332e-05
+Standard Deviation of Best Values: 7.717224601860153e-05
+Average Number of Iterations: 642.30

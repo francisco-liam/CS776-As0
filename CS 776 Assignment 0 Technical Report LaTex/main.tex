@@ -1,0 +1,310 @@
+\documentclass[11pt]{article}
+\usepackage{amssymb,amsmath,graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}  
+\usepackage{multirow}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{afterpage,lscape}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage[norelsize,boxed,linesnumbered,noend]{algorithm2e}
+\setlength{\algomargin}{2em}
+\SetArgSty{textrm} %Algorithm2e
+\SetAlCapSkip{0.7em} %Algorithm2e
+\SetKwComment{Comment}{$\triangleright$\ }{}
+
+\usepackage[round,authoryear]{natbib}
+ \bibpunct[, ]{(}{)}{,}{a}{}{,}%
+ \def\bibfont{\small}%
+ \def\bibsep{\smallskipamount}%
+ \def\bibhang{24pt}%
+ \def\newblock{\ }%
+
+\oddsidemargin=0.05in
+\topmargin=-0.2in
+\textwidth=6.35in
+\textheight=8.3in
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{property}{Property}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\myFont}[1]{{\ttfamily\fontseries{b}\selectfont#1}}
+
+\newcommand{\cA}{{\mathcal{A}}}
+\newcommand{\cB}{{\mathcal{B}}}
+\renewcommand{\Re}{{\mathbb{R}}}
+\newcommand{\cG}{{\mathcal{G}}}
+\newcommand{\cV}{{\mathcal{V}}}
+\newcommand{\cF}{{\mathcal{F}}}
+\newcommand{\cM}{{\mathcal{M}}}
+\newcommand{\cN}{{\mathcal{N}}}
+\newcommand{\cO}{{\mathcal{O}}}
+\newcommand{\cP}{{\mathcal{P}}}
+\newcommand{\cE}{{\mathcal{E}}}
+\newcommand{\cH}{{\mathcal{H}}}
+\newcommand{\cS}{{\mathcal{S}}}
+\newcommand{\cR}{{\mathcal{R}}}
+\newcommand{\cK}{{\mathcal{K}}}
+\newcommand{\cI}{{\mathcal{I}}}
+\newcommand{\cU}{{\mathcal{U}}}
+\newcommand{\cL}{{\mathcal{L}}}
+
+\newcommand{\myred}[1]{#1}
+\renewcommand{\myred}[1]{{\color{red}#1}} % Simply comment this line to remove red marks.
+
+\newcommand{\myblue}[1]{#1}
+%\renewcommand{\myblue}[1]{{\color{blue}#1}} % Simply comment this line to remove blue marks.
+
+\usepackage{array}
+\newcolumntype{H}{>{\setbox0=\hbox\bgroup}c<{\egroup}@{}}
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+
+\title{Hybrid Genetic Search for the CVRP: Open-Source Implementation and SWAP* Neighborhood}
+
+\author{Thibaut Vidal}
+
+\begin{document}
+
+\linespread{1.2}\selectfont
+
+\begin{center}
+
+\begin{LARGE}
+CS 776 Assignment 0: Hill Climber\vspace*{0.3cm}\linebreak Technical Implementation, Experimentation, and Analysis
+\end{LARGE}
+
+\vspace*{1cm}
+
+\textbf{Liam Francisco} \\
+Department of Computer Science and Engineering, University of Nevada, Reno \\
+\href{mailto:liamfrancisco1000@gmail.com}{\tt liamfrancisco1000@gmail.com}
+
+\vspace*{0.5cm}
+
+%\begin{large}
+%Technical Report, PUC-Rio -- November 2020
+%\end{large}
+
+\vspace*{0.8cm}
+
+
+\end{center}
+%
+\noindent
+\textbf{Abstract.}
+This report presents the implementation and evaluation of a hill climbing algorithm applied to three well-known benchmark functions introduced by DeJong: the Sphere Function (Function \#1), the Rosenbrock Function (Function \#2), and the Step Function (Function \#3). The objective of this assignment is to investigate the effectiveness of hill climbing in locating optimal or near-optimal solutions within constrained search spaces. Each function poses unique challenges: the Sphere Function provides a smooth, convex landscape suitable for testing convergence to a global minimum; the Rosenbrock Function introduces a narrow, curved valley that highlights the algorithm’s sensitivity to local gradient information; and the Step Function imposes a discontinuous, plateau-based landscape that tests the ability of hill climbing to escape flat regions. Through systematic experimentation, we demonstrate the algorithm’s performance across varying dimensionalities and search ranges. The results reveal both the strengths and limitations of hill climbing, offering insight into its applicability for optimization tasks and motivating potential extensions towards genetic algorithms.
+\vspace*{0.3cm}
+
+\noindent
+
+
+\pagebreak
+
+\section{Introduction}
+\label{section-intro}
+
+Optimization is a fundamental task in computer science, artificial intelligence, and operations research, involving the search for the best solution within a defined space. In this assignment, we explore hill climbing, a local search algorithm that iteratively moves toward neighboring solutions with improved objective values. Hill climbing is conceptually simple yet powerful for problems with smooth search landscapes, though it can be sensitive to local optima.
+
+To evaluate the effectiveness of hill climbing, this assignment focuses on three DeJong benchmark functions. Function \#1, the Sphere Function, provides a smooth, convex landscape with a single global minimum, allowing us to observe convergence behavior in an idealized scenario. Function \#2, the Rosenbrock Function, presents a narrow, curved valley that challenges the algorithm’s ability to navigate toward the global optimum without being trapped in suboptimal regions. Function \#3, the Step Function, introduces discontinuities and plateaus, testing the algorithm’s capacity to handle flat search spaces where small improvements are difficult to detect.
+
+The goal of this report is to describe the implementation of the hill climbing algorithm, present experimental results across these functions, and analyze the algorithm’s performance, highlighting both its strengths and limitations. Insights gained from these experiments will inform potential improvements and extensions for more complex optimization tasks.
+
+The remainder of this report is organized as follows. Section~\ref{section-implementation} describes the implementation of the hill climbing algorithm, including the pseudo code, data structures, and design decisions made for optimizing the first three DeJong functions. Section~\ref{section-experimentation} outlines the experimental setup, detailing the parameters, input ranges, and evaluation methodology used to assess algorithm performance. Section~\ref{section-results} presents the results of these experiments, including quantitative outcomes and visualizations, and provides an analysis of the algorithm’s effectiveness, strengths, and limitations. Finally, Section~\ref{section-conclusion} summarizes the main findings and offers conclusions and highlights potential improvements.
+
+\section{Algorithm Implementation}
+\label{section-implementation}
+
+The hill climbing algorithm was implemented to optimize the first three DeJong functions. The implementation details are as follows:
+
+\subsection{Algorithm Specifications}
+\begin{itemize}
+    \item \textbf{Initial Solution:} An initial solution $\mathbf{x} = (x_1, x_2, \dots, x_n)$ is generated by randomly selecting each $x_i$ within the range specified for the problem. The precision of the initial values matches the precision of the search range.
+    \item \textbf{Neighbor Generation:} A neighboring solution is generated by iterating through each dimension of the current solution and incrementing or decrementing it by a random value between $0$ and a defined step size, preserving the same precision as the search range.
+    \item \textbf{Acceptance Criterion:} A new solution is accepted if it is better than or equal to the current solution in terms of the objective value.
+    \item \textbf{Termination:} The algorithm terminates if no improvement is found after a predefined number of iterations.
+\end{itemize}
+
+\subsection{DeJong Functions}
+The three DeJong functions implemented are:
+
+\begin{itemize}
+    \item \textbf{Function \#1: Sphere Function}
+    \[
+        f_1(\mathbf{x}) = \sum_{i=1}^{n} x_i^2
+    \]
+    Evaluated typically in 3 dimensions with $x_i \in [-5.12, 5.12]$. The global minimum is at $\mathbf{x} = (0,0,0)$.
+
+    \item \textbf{Function \#2: Rosenbrock Function}
+    \[
+        f_2(\mathbf{x}) = \sum_{i=1}^{n-1} \left[ 100 (x_{i+1} - x_i^2)^2 + (1 - x_i)^2 \right]
+    \]
+    Evaluated in 2 dimensions with $x_i \in [-2.048, 2.048]$. The global minimum is at $\mathbf{x} = (1,1)$.
+
+    \item \textbf{Function \#3: Step Function}
+    \[
+        f_3(\mathbf{x}) = \sum_{i=1}^{n} \lfloor x_i \rfloor
+    \]
+    Evaluated in 5 dimensions with $x_i \in [-5.12, 5.12]$. The global minimum is near $\mathbf{x} = (0,0,0,0,0)$.
+\end{itemize}
+
+\subsection{Pseudocode}
+The hill climbing algorithm can be summarized as follows:
+
+
+\begin{algorithm}[H]
+\myblue{
+\setlength{\algomargin}{2em}
+\linespread{1.05}\selectfont
+\SetAlCapSkip{0.5em}
+
+Initialize current solution $\mathbf{x}$ randomly within the problem range\;
+Set best solution $\mathbf{best} \gets \mathbf{x}$\;
+Set no improvement counter $n_\text{no\_improve} \gets 0$\;
+
+\While{$n_\text{no\_improve} < It_\text{max}$}{
+    Generate neighbor solution $\mathbf{neighbor}$:
+    \For{each dimension $i$ of $\mathbf{x}$}{
+        $\delta \gets$ random value in $[0, \text{step\_size}]$\;
+        \eIf{random choice $\in \{-1,1\} = 1$}{
+            $\text{neighbor}[i] \gets \text{current}[i] + \delta$\;
+        }{
+            $\text{neighbor}[i] \gets \text{current}[i] - \delta$\;
+        }
+    }
+    Evaluate $\mathbf{neighbor}$\;
+    \If{$f(\mathbf{neighbor}) \le f(\mathbf{x})$}{
+        $\mathbf{x} \gets \mathbf{neighbor}$\;
+        $n_\text{no\_improve} \gets 0$\;
+    }
+    \Else{
+        $n_\text{no\_improve} \gets n_\text{no\_improve} + 1$\;
+    }
+    \If{$f(\mathbf{x}) < f(\mathbf{best})$}{
+        $\mathbf{best} \gets \mathbf{x}$\;
+    }
+}
+
+Return $\mathbf{best}$\;
+\caption{\textsc{Hill Climbing Algorithm for DeJong Functions}}\label{Algo-HillClimber}
+}
+\end{algorithm}
+
+
+\section{Experimentation}
+\label{section-experimentation}
+
+To evaluate the performance of the hill climbing algorithm, we ran each DeJong function for 30 independent runs. For each function, the following parameters were defined:
+
+\begin{itemize}
+    \item \textbf{upper\_bound:} The maximum value allowed for each dimension.
+    \item \textbf{lower\_bound:} The minimum value allowed for each dimension.
+    \item \textbf{dimension:} The number of dimensions of the search space.
+    \item \textbf{step\_size:} The maximum change allowed in each dimension when generating a neighbor.
+    \item \textbf{max\_no\_improve:} Maximum number of consecutive iterations without improvement before termination.
+    \item \textbf{num\_experiments:} Number of runs performed for statistical evaluation.
+    \item \textbf{precision:} Number of decimal places used in the solution representation.
+\end{itemize}
+
+\subsection{Parameters for Each Function}
+The parameters used for each function are defined as the following:
+
+\begin{table}[htbp]
+\centering
+\small % shrink the font
+\begin{tabularx}{\textwidth}{|l|X|X|X|X|X|X|X|}
+\hline
+\textbf{Function} & \textbf{Upper Bound} & \textbf{Lower Bound} & \textbf{Dimension} & \textbf{Step Size} & \textbf{Max No Improve} & \textbf{Num Experiments} & \textbf{Precision} \\
+\hline
+Sphere & 5.12 & -5.12 & 3 & 0.05 & 100 & 30 & 2 \\
+\hline
+Rosenbrock & 2.048 & -2.048 & 2 & 0.005 & 100 & 30 & 3 \\
+\hline
+Step & 5.12 & -5.12 & 5 & 0.5 & 100 & 30 & 2 \\
+\hline
+\end{tabularx}
+\caption{Experimental parameters used for each DeJong function.}
+\label{tab:experiment-params}
+\end{table}
+
+\section{Results}
+\label{section-results}
+
+\subsection{Performance over Iterations}
+
+The following graphs illustrate the progression of the hill climbing algorithm in terms of the average best function value over iterations for each DeJong function.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{sphere_average_best_function_value.png} % replace with your PNG filename
+    \caption{Average best function value over iterations for the Sphere function.}
+    \label{fig:sphere_graph}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{rosenbrock_average_best_function_value.png} % replace with your PNG filename
+    \caption{Average best function value over iterations for the Rosenbrock function.}
+    \label{fig:rosenbrock_graph}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{floor_average_best_function_value.png} % replace with your PNG filename
+    \caption{Average best function value over iterations for the Step function.}
+    \label{fig:floor_graph}
+\end{figure}
+
+\subsection{Summary Statistics}
+
+The following table reports the final results of running the hill climber on DeJong Functions.
+
+\begin{table}[htbp]
+\centering
+\scriptsize % reduce font size
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{5cm}|X|X|X|}
+\hline
+\textbf{Function} & \textbf{Average Best Solution} & \textbf{Average Best Value} & \textbf{Std. Dev. of Best Values} & \textbf{Average Iterations} \\
+\hline
+Sphere &
+$[-0.002, -0.00133, 1.1565\times10^{-19}]$ &
+$9.333\times10^{-5}$ &
+$7.717\times10^{-5}$ &
+642.3 \\
+\hline
+Rosenbrock &
+$[0.9873, 0.9748]$ &
+$0.000288$ &
+$0.000548$ &
+3562.97 \\
+\hline
+Step &
+$[-5.08, -5.10, -5.10, -5.08, -5.09]$ &
+$-30.0$ &
+$0.0$ &
+40933.33 \\
+\hline
+\end{tabularx}
+\caption{Statistics of the best solutions found for each DeJong function over 30 runs.}
+\label{tab:results_stats_structured}
+\end{table}
+
+\subsection{Analysis of Results}
+
+The results indicate that the hill climbing algorithm performs well on all three DeJong functions, with varying convergence behavior due to the characteristics of each function. For the Sphere function, the algorithm quickly converges to near-optimal values within a few hundred iterations, reflected by the small standard deviation. The Rosenbrock function, with its narrow curved valley, required more iterations on average, and shows a slightly higher variability due to the increased difficulty of navigating its landscape. The Step function exhibits the largest number of iterations because of its flat, discontinuous regions; however, the algorithm reliably finds the global minimum in all runs, as evidenced by a standard deviation of zero. Overall, the hill climbing algorithm demonstrates robust performance on low-dimensional, smooth functions and is capable of handling discontinuous landscapes, although convergence speed is strongly influenced by the function topology.
+
+\section{Conclusion}
+\label{section-conclusion}
+
+In this assignment, we implemented a hill climbing algorithm to optimize the first three DeJong functions. The algorithm consistently found near-optimal or optimal solutions across 30 independent runs for each function. Performance varied depending on the function landscape: smooth and convex functions like the Sphere function converged quickly, whereas functions with narrow valleys or discontinuities, such as Rosenbrock and Step, required more iterations. The results demonstrate that hill climbing is effective for low-dimensional, well-defined search spaces but is sensitive to local optima and function topology. Overall, the study highlights both the strengths and limitations of hill climbing and provides a foundation for future improvements, such as incorporating stochastic elements or adaptive step sizes to enhance convergence on more complex functions.
+
+\end{document}
